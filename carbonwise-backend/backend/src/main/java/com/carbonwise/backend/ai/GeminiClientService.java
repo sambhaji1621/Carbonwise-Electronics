@@ -90,7 +90,7 @@ public class GeminiClientService {
 
             Map<String, Object> requestBody = createGeminiPayload(promptText, base64Image, mimeType);
 
-            // 3. Make HTTP Call with primary model, fallback to 1.5-flash if needed
+
             log.info("Sending payload to Google Gemini AI for forensic inspection...");
             String responseJson;
             try {

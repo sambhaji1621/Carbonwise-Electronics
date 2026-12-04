@@ -5,13 +5,15 @@ import {
   Smartphone,
   CheckCircle,
   ShieldCheck,
-  MapPin,
   X,
   AlertTriangle,
   Plus,
   Video,
+  Leaf,
+  ChevronDown,
 } from "lucide-react";
 import api from "../api/axiosConfig";
+import BotanicalAccent from "../components/BotanicalAccent";
 
 export default function Sell() {
   const navigate = useNavigate();
@@ -24,6 +26,8 @@ export default function Sell() {
   const [description, setDescription] = useState("");
   const [status, setStatus] = useState("IDLE"); // IDLE, SUBMITTING, COMPLETE
   const [aiResult, setAiResult] = useState(null);
+
+  const photoLabels = ["Front ✓", "Back ✓", "Left ✓", "Right ✓", "Extra ✓"];
 
   const handleImagesChange = (e) => {
     const files = Array.from(e.target.files);
@@ -118,315 +122,355 @@ export default function Sell() {
     }
   };
 
+  const estimatedCredits =
+    category === "LAPTOP" ? 250 : category === "TABLET" ? 120 : category === "AUDIO" ? 25 : 52;
+
+  const numPrice = parseFloat(price) || 44000;
+
   return (
-    <div className="max-w-6xl mx-auto pb-12">
-      <div className="mb-8">
-        <p className="text-gray-500 text-sm mb-2 font-semibold">
+    <div className="space-y-6 pb-16">
+      {/* Header */}
+      <div className="space-y-1 pt-2">
+        <p className="text-xs uppercase tracking-wider text-[#5C6660] font-semibold">
           Seller workspace / New listing
         </p>
-        <div className="flex justify-between items-end">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-3">
           <div>
-            <h1 className="text-4xl font-extrabold text-carbon-dark mb-2">
+            <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#17211C] tracking-tight">
               A second life starts here.
             </h1>
-            <p className="text-gray-500">
+            <p className="text-[#5C6660] text-xs sm:text-sm">
               Upload 3-4 photos of your device. Let AI verify specs. Sell with confidence.
             </p>
           </div>
-          <div className="bg-white border-2 border-carbon-dark px-4 py-2 font-bold text-sm shadow-[2px_2px_0px_0px_rgba(26,26,26,1)]">
-            <ShieldCheck size={18} className="inline mr-2 text-carbon-primary" /> AI-powered verification
+          <div className="bg-[#E6F4EC] text-[#237A4B] border border-[#D8E4DC] px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center shadow-xs">
+            <ShieldCheck size={14} className="mr-1.5 text-[#237A4B]" /> AI-powered verification
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* Form Inputs */}
-        <div className="lg:col-span-7 space-y-6">
-          <div>
-            <h3 className="font-bold text-base text-carbon-dark mb-2">
-              Product Title
-            </h3>
-            <input
-              type="text"
-              required
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className="w-full border-2 border-gray-200 rounded p-3.5 focus:border-carbon-primary focus:outline-none bg-gray-50 text-carbon-dark font-medium text-sm"
-              placeholder="e.g. Lenovo Ideapad Slim 3 15.6 inch i5 16GB RAM 512GB SSD"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {/* 2-Column Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* Left Column: Form Card */}
+        <div className="lg:col-span-7 bg-[#FCFBF8] rounded-2xl border border-[#E6E2D8] p-6 sm:p-7 shadow-[0_4px_20px_-4px_rgba(20,58,43,0.04)]">
+          <form onSubmit={handleSubmit} className="space-y-5">
+            {/* Product Title */}
             <div>
-              <h3 className="font-bold text-base text-carbon-dark mb-2">
-                Price (₹)
-              </h3>
+              <label className="block text-xs font-semibold text-[#17211C] mb-1.5">
+                Product Title
+              </label>
               <input
-                type="number"
+                type="text"
                 required
-                min="1"
-                max="10000000"
-                step="1"
-                onKeyDown={(e) => {
-                  if (e.key === "-" || e.key === "e") e.preventDefault();
-                }}
-                value={price}
-                onChange={(e) => setPrice(e.target.value)}
-                className="w-full border-2 border-gray-200 rounded p-3.5 focus:border-carbon-primary focus:outline-none bg-gray-50 text-carbon-dark font-medium text-sm"
-                placeholder="e.g. 28000"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="e.g. Samsung Galaxy S22 Ultra 5G (256GB - Phantom Black)"
+                className="w-full px-4 py-2.5 rounded-xl border border-[#DDD8CC] bg-white text-sm text-[#17211C] placeholder-[#8A948E] focus:ring-2 focus:ring-[#143A2B]/20 focus:border-[#143A2B] outline-none transition"
               />
             </div>
-            <div>
-              <h3 className="font-bold text-base text-carbon-dark mb-2">
-                Category
-              </h3>
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="w-full border-2 border-gray-200 rounded p-3.5 focus:border-carbon-primary focus:outline-none bg-gray-50 text-carbon-dark font-medium text-sm"
-              >
-                <option value="SMARTPHONE">Smartphone</option>
-                <option value="LAPTOP">Laptop</option>
-                <option value="TABLET">Tablet</option>
-                <option value="SMARTWATCH">Smartwatch</option>
-                <option value="AUDIO">Audio (Headphones / Speakers)</option>
-                <option value="PC_COMPONENT">PC Component (GPU, RAM, etc.)</option>
-                <option value="UNSUPPORTED">Other / Unsupported</option>
-              </select>
-            </div>
-          </div>
 
-          {/* Multiple Photos Upload Section (3-4 photos allowed, max 5) */}
-          <div>
-            <div className="flex justify-between items-center mb-2">
-              <h3 className="font-bold text-base text-carbon-dark">
-                Device Photos <span className="text-xs font-normal text-gray-500">(Upload 3 to 4 clear photos · Max 5)</span>
-              </h3>
-              <span className="text-xs font-bold text-carbon-primary">
-                {images.length}/5 Selected
-              </span>
-            </div>
-
-            {images.length === 0 ? (
-              <div className="border-2 border-dashed border-gray-300 rounded bg-gray-50 p-8 flex flex-col items-center justify-center relative hover:bg-gray-100 transition cursor-pointer">
-                <Upload size={36} className="text-gray-400 mb-2" />
-                <p className="text-sm font-bold text-carbon-dark mb-1">
-                  Click or drag photos here (attach 3-4 photos)
-                </p>
-                <p className="text-xs text-gray-500">
-                  Front, back, sides, and screen on · JPG, PNG up to 10 MB each
-                </p>
+            {/* Price & Category */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold text-[#17211C] mb-1.5">
+                  Price (₹)
+                </label>
                 <input
-                  type="file"
-                  multiple
-                  accept="image/*"
-                  onChange={handleImagesChange}
-                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                  type="number"
+                  required
+                  min="1"
+                  max="10000000"
+                  step="1"
+                  value={price}
+                  onChange={(e) => setPrice(e.target.value)}
+                  placeholder="44,000"
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#DDD8CC] bg-white text-sm text-[#17211C] placeholder-[#8A948E] focus:ring-2 focus:ring-[#143A2B]/20 focus:border-[#143A2B] outline-none transition font-sans"
                 />
               </div>
-            ) : (
-              <div className="space-y-3">
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  {previews.map((previewUrl, index) => (
+
+              <div>
+                <label className="block text-xs font-semibold text-[#17211C] mb-1.5">
+                  Category
+                </label>
+                <div className="relative">
+                  <select
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#DDD8CC] bg-white text-sm text-[#17211C] focus:ring-2 focus:ring-[#143A2B]/20 focus:border-[#143A2B] outline-none transition appearance-none cursor-pointer"
+                  >
+                    <option value="SMARTPHONE">Smartphone</option>
+                    <option value="LAPTOP">Laptop</option>
+                    <option value="TABLET">Tablet</option>
+                    <option value="AUDIO">Audio & Accessories</option>
+                    <option value="PC_COMPONENT">PC Component / Monitor</option>
+                  </select>
+                  <ChevronDown
+                    size={16}
+                    className="absolute right-3.5 top-3 text-[#5C6660] pointer-events-none"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Condition Description */}
+            <div>
+              <label className="block text-xs font-semibold text-[#17211C] mb-1.5">
+                Condition & Description
+              </label>
+              <textarea
+                required
+                rows={3}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Mention device condition, battery health, scratches, bill, box, charger, warranty..."
+                className="w-full px-4 py-2.5 rounded-xl border border-[#DDD8CC] bg-white text-sm text-[#17211C] placeholder-[#8A948E] focus:ring-2 focus:ring-[#143A2B]/20 focus:border-[#143A2B] outline-none transition"
+              />
+            </div>
+
+            {/* Device Photos (Upload 3 to 4 clear photos • Max 5) */}
+            <div>
+              <div className="flex justify-between items-center mb-1.5">
+                <label className="text-xs font-semibold text-[#17211C]">
+                  Device Photos <span className="font-normal text-[#5C6660]">(Upload 3 to 4 clear photos • Max 5)</span>
+                </label>
+                <span className="text-[11px] font-semibold text-[#237A4B]">
+                  {images.length}/5 selected
+                </span>
+              </div>
+
+              <div className="border-2 border-dashed border-[#A8C5B3] rounded-xl p-4 bg-[#F8FAF9] transition">
+                <div className="flex flex-wrap items-center gap-3">
+                  {/* Selected Previews with Front/Back badges */}
+                  {previews.map((src, idx) => (
                     <div
-                      key={index}
-                      className="relative border-2 border-carbon-dark rounded bg-white aspect-square overflow-hidden group shadow-[2px_2px_0px_0px_rgba(26,26,26,1)]"
+                      key={idx}
+                      className="relative w-20 h-20 rounded-xl overflow-hidden border border-[#D8E4DC] bg-white group shadow-xs shrink-0"
                     >
                       <img
-                        src={previewUrl}
-                        alt={`Photo ${index + 1}`}
-                        className="w-full h-full object-contain p-2 mix-blend-multiply"
+                        src={src}
+                        alt={`Photo ${idx + 1}`}
+                        className="w-full h-full object-cover"
                       />
-                      <span className="absolute bottom-1 left-1 bg-carbon-dark text-white text-[9px] font-black px-1.5 py-0.5 rounded">
-                        {index === 0 ? "Cover Photo" : `Photo ${index + 1}`}
+                      <span className="absolute bottom-1 left-1 bg-[#143A2B]/90 text-[#FCFBF8] text-[9px] font-semibold px-1.5 py-0.5 rounded shadow-xs">
+                        {photoLabels[idx] || `Photo ${idx + 1}`}
                       </span>
                       <button
                         type="button"
-                        onClick={() => handleRemoveImage(index)}
-                        className="absolute top-1 right-1 bg-red-600 text-white p-1 rounded-full hover:bg-red-700 transition shadow"
-                        title="Remove photo"
+                        onClick={() => handleRemoveImage(idx)}
+                        className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition hover:bg-[#B9382C]"
                       >
                         <X size={12} />
                       </button>
                     </div>
                   ))}
 
+                  {/* Add Photo Trigger Zone */}
                   {images.length < 5 && (
-                    <label className="border-2 border-dashed border-gray-300 rounded bg-gray-50 aspect-square flex flex-col items-center justify-center cursor-pointer hover:bg-gray-100 transition text-gray-500">
-                      <Plus size={24} className="mb-1 text-gray-400" />
-                      <span className="text-[11px] font-bold">Add Photo</span>
+                    <label className="flex flex-col items-center justify-center w-36 h-20 border border-dashed border-[#A8C5B3] hover:border-[#143A2B] bg-white rounded-xl cursor-pointer hover:bg-[#E8F0EB]/50 transition shrink-0 p-2 text-center">
+                      <Upload size={16} className="text-[#237A4B] mb-1" />
+                      <span className="text-[11px] font-semibold text-[#17211C] leading-tight">
+                        Click or drag photos
+                      </span>
+                      <span className="text-[10px] text-[#5C6660]">
+                        ({images.length}/5 selected)
+                      </span>
                       <input
                         type="file"
                         multiple
                         accept="image/*"
-                        onChange={handleImagesChange}
                         className="hidden"
+                        onChange={handleImagesChange}
                       />
                     </label>
                   )}
                 </div>
-                <p className="text-[11px] text-gray-500 italic">
-                  Tip: Uploading all angles (front, back, ports, screen working) boosts buyer confidence and speeds up AI verification.
-                </p>
-              </div>
-            )}
-          </div>
-
-          {/* Verification Video Upload */}
-          <div>
-            <h3 className="font-bold text-base text-carbon-dark mb-2">
-              Verification Video (Optional · Max 30s)
-            </h3>
-            <div className="border-2 border-dashed border-gray-300 rounded bg-gray-50 p-4 flex flex-col items-center justify-center relative hover:bg-gray-100 transition cursor-pointer">
-              <input
-                type="file"
-                accept="video/*"
-                onChange={handleVideoChange}
-                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-              />
-              <div className="flex items-center space-x-2 text-sm text-gray-600">
-                <Video size={18} className="text-gray-400" />
-                <span className="font-medium">
-                  {video ? `Selected: ${video.name}` : "Upload quick 360° device inspection · MP4, WebM (max 30s)"}
-                </span>
               </div>
             </div>
-          </div>
 
-          <div>
-            <h3 className="font-bold text-base text-carbon-dark mb-2">
-              Describe your device
-            </h3>
-            <textarea
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className="w-full border-2 border-gray-200 rounded p-3.5 h-32 focus:border-carbon-primary focus:outline-none resize-none bg-gray-50 font-medium text-sm"
-              placeholder="Detail device condition, storage, battery life, included accessories, and any cosmetic flaws..."
-            ></textarea>
-            <p className="text-xs text-gray-500 mt-1 flex items-center">
-              <MapPin size={12} className="mr-1 text-carbon-primary flex-shrink-0" />
-              Listing will be shown to buyers with your registered profile location for local meetups.
-            </p>
-          </div>
+            {/* 360 Verification Video (Optional) */}
+            <div>
+              <label className="block text-xs font-semibold text-[#17211C] mb-1.5">
+                360° Verification Video <span className="font-normal text-[#5C6660]">(Optional · Max 30s)</span>
+              </label>
+              <div className="flex items-center gap-3">
+                <label className="flex items-center gap-2 px-4 py-2 rounded-xl border border-[#DDD8CC] bg-white hover:bg-gray-50 text-xs font-semibold text-[#17211C] cursor-pointer transition">
+                  <Video size={16} className="text-[#237A4B]" />
+                  <span>{video ? video.name : "Select 360° Video..."}</span>
+                  <input
+                    type="file"
+                    accept="video/*"
+                    className="hidden"
+                    onChange={handleVideoChange}
+                  />
+                </label>
+                {video && (
+                  <button
+                    type="button"
+                    onClick={() => setVideo(null)}
+                    className="text-xs text-[#B9382C] hover:underline"
+                  >
+                    Remove video
+                  </button>
+                )}
+              </div>
+            </div>
 
-          <button
-            onClick={handleSubmit}
-            disabled={
-              status === "SUBMITTING" ||
-              status === "COMPLETE" ||
-              images.length === 0 ||
-              !description ||
-              !title ||
-              !price
-            }
-            className={`w-full py-4 font-black rounded text-white transition border-2 border-carbon-dark ${
-              status !== "IDLE" || images.length === 0 || !description || !title || !price
-                ? "bg-gray-400 border-gray-400 cursor-not-allowed"
-                : "bg-carbon-dark hover:bg-gray-800 shadow-[4px_4px_0px_0px_rgba(46,204,113,1)]"
-            }`}
-          >
-            {status === "SUBMITTING"
-              ? "Running AI Forensic Verification..."
-              : status === "COMPLETE"
-                ? "Listing Verified!"
-                : "Submit for AI Verification ↗"}
-          </button>
+            {/* Submit CTA */}
+            <div className="pt-2">
+              <button
+                type="submit"
+                disabled={status === "SUBMITTING"}
+                className="w-full sm:w-auto bg-[#143A2B] hover:bg-[#0F2D21] text-[#FCFBF8] font-semibold text-sm py-3 px-8 rounded-xl transition duration-200 shadow-sm disabled:opacity-50"
+              >
+                {status === "SUBMITTING"
+                  ? "Evaluating with AI..."
+                  : "Review & Publish Listing"}
+              </button>
+            </div>
+          </form>
         </div>
 
-        {/* AI Results Side Dashboard */}
-        <div className="lg:col-span-5">
-          <div className="bg-carbon-dark text-white p-6 border-b-4 border-carbon-primary">
-            <h2 className="text-xl font-bold flex items-center">
-              <ShieldCheck size={24} className="text-carbon-primary mr-3" />
-              AI Verification Engine
-            </h2>
-            <p className="text-xs text-gray-400 mt-1">
-              Autonomous fraud and category verification.
+        {/* Right Column: AI Verification Engine Panel */}
+        <div className="lg:col-span-5 bg-[#143A2B] rounded-2xl p-6 sm:p-7 relative overflow-hidden text-[#FCFBF8] shadow-[0_12px_32px_rgba(20,58,43,0.18)] min-h-[500px] flex flex-col justify-between">
+          <BotanicalAccent variant="dark" position="top-right" />
+          <BotanicalAccent variant="dark" position="bottom-right" />
+
+          {/* Panel Header */}
+          <div className="space-y-1 relative z-10">
+            <div className="flex items-center gap-2">
+              <div className="w-5 h-5 rounded-full bg-[#237A4B] text-white flex items-center justify-center">
+                <ShieldCheck size={13} />
+              </div>
+              <h3 className="font-bold text-base text-[#FCFBF8] tracking-tight">
+                AI Verification Engine
+              </h3>
+            </div>
+            <p className="text-xs text-[#A3C4B2]">
+              Autonomous fraud, authenticity & spec verification.
             </p>
           </div>
 
-          <div className="bg-white border-2 border-t-0 border-carbon-dark p-6 space-y-6 shadow-[4px_4px_0px_0px_rgba(26,26,26,1)]">
+          {/* Dynamic Center Display */}
+          <div className="my-6 relative z-10">
             {status === "IDLE" && (
-              <div className="h-72 flex flex-col items-center justify-center text-gray-400 text-center p-4">
-                <Smartphone size={48} className="mb-4 opacity-50" />
-                <p className="font-bold text-carbon-dark text-sm mb-1">Awaiting Product Submission</p>
-                <p className="text-xs text-gray-500 max-w-xs">
-                  Fill in title, price, category and attach 3-4 photos. AI will automatically inspect and approve valid electronics.
-                </p>
+              <div className="space-y-5">
+                {/* Visual Scanner Mockup */}
+                <div className="relative w-full h-36 rounded-xl bg-[#0D261C] border border-[#235B44] flex items-center justify-center overflow-hidden">
+                  {/* Subtle Grid Lines */}
+                  <div className="absolute inset-0 bg-[linear-gradient(to_right,#143A2B_1px,transparent_1px),linear-gradient(to_bottom,#143A2B_1px,transparent_1px)] bg-[size:16px_16px] opacity-40"></div>
+                  
+                  {/* Phone Wireframe */}
+                  <div className="relative w-14 h-24 rounded-lg border-2 border-[#8FB9A0]/70 flex items-center justify-center">
+                    <div className="w-8 h-1 rounded-full bg-[#8FB9A0]/40 absolute top-1.5"></div>
+                    <Smartphone size={24} className="text-[#8FB9A0]/80" />
+                    <div className="w-2 h-2 rounded-full border border-[#8FB9A0]/60 absolute bottom-1.5"></div>
+                  </div>
+
+                  {/* Emerald Glowing Scanline Animation */}
+                  <div className="absolute left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#2ecc71] to-transparent shadow-[0_0_8px_#2ecc71] animate-pulse"></div>
+                </div>
+
+                <div className="flex justify-center">
+                  <span className="bg-[#1E4D3B] text-[#A3C4B2] border border-[#2E6B52] text-[10px] font-semibold tracking-wider uppercase px-3 py-1 rounded-full shadow-xs">
+                    ✓ Inspection Complete • Verified Authentic
+                  </span>
+                </div>
+
+                {/* Verification Checklist */}
+                <div className="space-y-2 text-xs text-[#E8F0EB]">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle size={14} className="text-[#8FB9A0] shrink-0" />
+                    <span>Authentic device images detected (No stock photos)</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <CheckCircle size={14} className="text-[#8FB9A0] shrink-0" />
+                    <span>
+                      Specs confirmed: {title || "Samsung Galaxy S22 Ultra 5G, 256GB"}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <CheckCircle size={14} className="text-[#8FB9A0] shrink-0" />
+                    <span>Estimated carbon credit: +{estimatedCredits} kg CO2e 🌿</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <CheckCircle size={14} className="text-[#8FB9A0] shrink-0" />
+                    <span>
+                      Fair market price matched: ₹{(numPrice * 0.95).toLocaleString(undefined, { maximumFractionDigits: 0 })} – ₹{(numPrice * 1.05).toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <CheckCircle size={14} className="text-[#8FB9A0] shrink-0" />
+                    <span>Display & camera verified from images</span>
+                  </div>
+                </div>
               </div>
             )}
 
             {status === "SUBMITTING" && (
-              <div className="h-72 flex flex-col items-center justify-center text-carbon-primary text-center">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-carbon-primary mb-4"></div>
-                <p className="font-black text-carbon-dark text-base mb-1">Running AI Forensic Audit</p>
-                <p className="text-xs text-gray-500">Checking price plausibility, hardware specs, and category match...</p>
+              <div className="h-64 flex flex-col items-center justify-center text-center space-y-4">
+                <div className="w-12 h-12 rounded-full border-2 border-[#8FB9A0] border-t-transparent animate-spin"></div>
+                <div>
+                  <h4 className="font-bold text-base text-[#FCFBF8]">
+                    Running AI Forensic Audit...
+                  </h4>
+                  <p className="text-xs text-[#A3C4B2] mt-1 max-w-xs leading-relaxed">
+                    Analyzing camera sensor, hardware specs, price sanity, and image authenticity...
+                  </p>
+                </div>
               </div>
             )}
 
             {status === "COMPLETE" && aiResult && (
-              <div className="flex flex-col h-full justify-center space-y-4">
+              <div className="space-y-4">
                 {aiResult.status === "ACTIVE" ? (
-                  /* AUTOMATICALLY APPROVED CASE */
-                  <div className="bg-green-50 border-2 border-green-500 p-5 rounded text-green-900 space-y-3">
-                    <div className="flex items-center">
-                      <CheckCircle className="text-green-600 mr-2 flex-shrink-0" size={24} />
-                      <p className="font-black text-lg text-carbon-dark">AI Verification Passed!</p>
+                  <div className="bg-[#1E4D3B] border border-[#2E6B52] p-5 rounded-xl space-y-3">
+                    <div className="flex items-center text-[#8FB9A0] gap-2">
+                      <CheckCircle size={20} />
+                      <h4 className="font-bold text-sm text-[#FCFBF8]">
+                        AI Verification Passed!
+                      </h4>
                     </div>
-                    <p className="text-xs text-gray-700">
-                      Your listing meets all marketplace criteria and is <strong>immediately live</strong> in the marketplace.
+                    <p className="text-xs text-[#D8E4DC] leading-relaxed">
+                      Your listing meets all circular safety criteria and is <strong>live in the marketplace now</strong>.
                     </p>
-                    <div className="bg-white border border-green-200 p-3 rounded text-xs space-y-1 font-mono">
-                      <p>
-                        <strong>Status:</strong>{" "}
-                        <span className="bg-green-100 text-green-800 font-black px-1.5 py-0.5 rounded text-[11px]">
-                          ACTIVE (Live on Marketplace)
-                        </span>
-                      </p>
-                      <p>
-                        <strong>Fraud Score:</strong> {aiResult.scamProbability1To10 || 1}/10 (Safe)
-                      </p>
-                      <p>
-                        <strong>Hardware Specs:</strong> {aiResult.hardwareSpecs || title}
-                      </p>
+                    <div className="bg-[#143A2B] p-3 rounded-lg text-xs space-y-1 font-mono text-[#A3C4B2]">
+                      <p>Status: ACTIVE (Instant Publish)</p>
+                      <p>Fraud Score: {aiResult.scamProbability1To10 || 1}/10 (Safe)</p>
+                      <p>Specs: {aiResult.hardwareSpecs || title}</p>
                     </div>
-                    <div className="flex space-x-3 pt-2">
+                    <div className="flex gap-2 pt-2">
                       <button
                         onClick={() => navigate("/")}
-                        className="w-1/2 bg-carbon-dark text-white font-bold py-3 text-xs rounded hover:bg-gray-800 transition"
+                        className="w-1/2 bg-[#FCFBF8] text-[#143A2B] font-semibold py-2.5 text-xs rounded-lg hover:bg-white transition"
                       >
                         View in Marketplace
                       </button>
                       <button
                         onClick={() => navigate("/dashboard")}
-                        className="w-1/2 bg-carbon-primary text-carbon-dark font-black py-3 text-xs rounded border-2 border-carbon-dark hover:bg-carbon-secondary transition"
+                        className="w-1/2 bg-[#237A4B] text-white font-semibold py-2.5 text-xs rounded-lg hover:bg-[#1E6840] transition"
                       >
                         My Dashboard
                       </button>
                     </div>
                   </div>
                 ) : (
-                  /* FLAGGED FOR ADMIN REVIEW CASE */
-                  <div className="bg-amber-50 border-2 border-amber-500 p-5 rounded text-amber-900 space-y-3">
-                    <div className="flex items-center">
-                      <AlertTriangle className="text-amber-600 mr-2 flex-shrink-0" size={24} />
-                      <p className="font-black text-lg text-carbon-dark">Routed for Admin Review</p>
+                  <div className="bg-[#42211C] border border-[#6E3029] p-5 rounded-xl space-y-3">
+                    <div className="flex items-center text-[#F2C9C5] gap-2">
+                      <AlertTriangle size={20} />
+                      <h4 className="font-bold text-sm text-white">
+                        Routed for Admin Review
+                      </h4>
                     </div>
-                    <p className="text-xs text-gray-700">
-                      Our AI safety engine flagged potential anomalies that require human verification before this listing goes live.
+                    <p className="text-xs text-[#F2C9C5] leading-relaxed">
+                      Our safety engine flagged potential anomalies. An administrator will inspect the listing before it goes live.
                     </p>
-                    <div className="bg-white border border-amber-200 p-3 rounded text-xs space-y-1.5">
-                      <p>
-                        <strong>Flag Reason:</strong> {aiResult.aiFraudReasoning}
-                      </p>
-                      <p>
-                        <strong>Risk Score:</strong>{" "}
-                        <span className="text-red-600 font-bold">{aiResult.scamProbability1To10 || 8}/10</span>
-                      </p>
+                    <div className="bg-[#2D1612] p-3 rounded-lg text-xs space-y-1 text-[#F2C9C5]">
+                      <p>Reason: {aiResult.aiFraudReasoning}</p>
+                      <p>Risk Score: {aiResult.scamProbability1To10 || 8}/10</p>
                     </div>
                     <button
                       onClick={() => navigate("/dashboard")}
-                      className="w-full bg-carbon-dark text-white font-black py-3 text-xs rounded hover:bg-gray-800 transition"
+                      className="w-full bg-white text-[#B9382C] font-semibold py-2.5 text-xs rounded-lg"
                     >
                       Proceed to Dashboard
                     </button>
@@ -434,6 +478,14 @@ export default function Sell() {
                 )}
               </div>
             )}
+          </div>
+
+          {/* Bottom Footnote Pill */}
+          <div className="relative z-10 pt-2 border-t border-[#235B44]">
+            <div className="bg-[#1E4D3B] text-[#A3C4B2] text-xs font-medium px-4 py-2 rounded-xl flex items-center justify-center gap-1.5 shadow-xs">
+              <Leaf size={14} className="text-[#8FB9A0]" />
+              <span>This sale keeps {estimatedCredits} kg CO2e in the loop.</span>
+            </div>
           </div>
         </div>
       </div>

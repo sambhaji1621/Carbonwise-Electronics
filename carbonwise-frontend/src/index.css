@@ -1,12 +1,54 @@
 @import "tailwindcss";
 
 @theme {
-  --color-carbon-dark: #1a1a1a;
-  --color-carbon-primary: #2ecc71;
-  --color-carbon-secondary: #27ae60;
-  --color-carbon-accent: #3498db;
+  --font-serif: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  --color-earth-canvas: #F5F3EE;
+  --color-earth-card: #FCFBF8;
+  --color-earth-forest: #143A2B;
+  --color-earth-forest-hover: #0F2D21;
+  --color-earth-sage: #E8F0EB;
+  --color-earth-sage-border: #D8E4DC;
+  --color-earth-border: #E6E2D8;
+  --color-earth-ink: #17211C;
+  --color-earth-muted: #5C6660;
+  --color-earth-verified: #237A4B;
+  --color-earth-verified-tint: #E6F4EC;
+  --color-earth-warning: #7A5A1E;
+  --color-earth-warning-bg: #FBF6E8;
+  --color-earth-warning-border: #E8DCBA;
+  --color-earth-danger: #B9382C;
+  --color-earth-danger-bg: #FDF1F0;
+  --color-earth-danger-border: #F2C9C5;
+
+  --color-carbon-dark: #17211C;
+  --color-carbon-primary: #143A2B;
+  --color-carbon-secondary: #237A4B;
+  --color-carbon-accent: #5D7A68;
 }
 
 body {
-  background-color: #f8fafc;
+  background-color: #F5F3EE;
+  color: #17211C;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Custom scrollbar for multi-image sliders and preview galleries */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #F5F3EE;
+}
+::-webkit-scrollbar-thumb {
+  background: #D8E4DC;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #A3C4B2;
 }

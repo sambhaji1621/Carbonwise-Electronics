@@ -17,6 +17,7 @@ import {
   Package,
 } from "lucide-react";
 import api from "../api/axiosConfig";
+import BotanicalAccent from "../components/BotanicalAccent";
 
 export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState("security");
@@ -88,365 +89,334 @@ export default function AdminDashboard() {
   };
 
   return (
-    <div className="flex h-screen w-full bg-[#f8fafc] overflow-hidden font-sans">
-      {/* Dark Sidebar */}
-      <div className="w-64 bg-[#0f172a] text-white flex flex-col justify-between flex-shrink-0 h-full border-r-4 border-carbon-primary">
-        <div className="p-6">
-          <div className="flex items-center space-x-2 mb-8">
-            <div className="bg-carbon-primary text-carbon-dark p-1 rounded-sm">
-              <Leaf size={24} />
+    <div className="flex h-screen w-full bg-[#F5F3EE] overflow-hidden font-sans">
+      {/* Deep Forest Green Sidebar */}
+      <div className="w-64 bg-[#143A2B] text-white flex flex-col justify-between flex-shrink-0 h-full relative overflow-hidden border-r border-[#235B44]">
+        <BotanicalAccent variant="dark" position="bottom-right" className="opacity-20" />
+
+        <div className="p-6 relative z-10">
+          <div className="flex items-center space-x-2.5 mb-6">
+            <div className="w-8 h-8 rounded-full bg-[#FCFBF8] text-[#143A2B] flex items-center justify-center">
+              <Leaf size={18} strokeWidth={2.2} />
             </div>
-            <span className="text-2xl font-extrabold tracking-tight">
+            <span className="font-serif text-2xl font-bold tracking-tight text-[#FCFBF8]">
               Carbonwise
             </span>
           </div>
-          <p className="text-[10px] font-bold tracking-widest text-gray-400 uppercase mb-4">
+          <p className="text-[10px] font-bold tracking-widest text-[#A3C4B2] uppercase mb-4">
             Trust & Safety (Admin)
           </p>
 
-          <nav className="space-y-1">
+          <nav className="space-y-1.5">
             <button
               onClick={() => setActiveTab("security")}
-              className={`w-full flex items-center py-3 px-4 rounded font-bold transition ${
-                activeTab === "security" ? "bg-carbon-primary text-[#0f172a]" : "text-gray-400 hover:text-white"
+              className={`w-full flex items-center py-2.5 px-4 rounded-xl text-xs font-semibold transition ${
+                activeTab === "security"
+                  ? "bg-[#235B44] text-white shadow-xs"
+                  : "text-[#D8E4DC] hover:text-white hover:bg-[#1A4533]"
               }`}
             >
-              <ShieldAlert size={18} className="mr-3" /> AI Flags Queue
+              <ShieldAlert size={16} className="mr-3 text-[#A3C4B2]" /> AI Flags Queue
               {flaggedListings.length > 0 && (
-                <span className="ml-auto bg-red-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">
+                <span className="ml-auto bg-[#B9382C] text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
                   {flaggedListings.length}
                 </span>
               )}
             </button>
             <button
               onClick={() => setActiveTab("escrow")}
-              className={`w-full flex items-center py-3 px-4 rounded font-bold transition ${
-                activeTab === "escrow" ? "bg-carbon-primary text-[#0f172a]" : "text-gray-400 hover:text-white"
+              className={`w-full flex items-center py-2.5 px-4 rounded-xl text-xs font-semibold transition ${
+                activeTab === "escrow"
+                  ? "bg-[#235B44] text-white shadow-xs"
+                  : "text-[#D8E4DC] hover:text-white hover:bg-[#1A4533]"
               }`}
             >
-              <Scale size={18} className="mr-3" /> Disputes
+              <Scale size={16} className="mr-3 text-[#A3C4B2]" /> Disputes
             </button>
           </nav>
         </div>
 
-        <div className="p-6 border-t border-gray-800">
+        <div className="p-6 border-t border-[#235B44] relative z-10">
           <button
             onClick={handleLogout}
-            className="w-full flex items-center justify-center bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 px-4 rounded transition"
+            className="w-full flex items-center justify-center bg-[#B9382C] hover:bg-[#A32E23] text-white font-semibold py-2.5 px-4 rounded-xl text-xs transition shadow-xs"
           >
-            <LogOut size={18} className="mr-2" /> Logout
+            <LogOut size={15} className="mr-2" /> Logout
           </button>
         </div>
       </div>
 
       {/* Main Workspace */}
-      <div className="flex-grow flex flex-col h-full overflow-hidden p-8">
-        {activeTab === "security" && (
-          <>
-            <div className="mb-6 flex justify-between items-center">
-              <div>
-                <h1 className="text-3xl font-extrabold text-carbon-dark">
-                  Security Review: AI-Flagged Listings
-                </h1>
-                <p className="text-xs text-gray-500 mt-1 font-semibold">
-                  Inspect photos, videos, and AI fraud signals before granting marketplace access.
-                </p>
-              </div>
-              <button
-                onClick={fetchFlaggedListings}
-                className="bg-white border-2 border-carbon-dark text-carbon-dark px-4 py-2 text-xs font-bold rounded shadow-[2px_2px_0px_0px_rgba(26,26,26,1)] hover:bg-gray-50"
-              >
-                Refresh Queue
-              </button>
-            </div>
+      <div className="flex-grow flex flex-col h-full overflow-hidden">
+        {/* Top Header */}
+        <div className="bg-[#FCFBF8] border-b border-[#E6E2D8] px-8 py-4 flex justify-between items-center flex-shrink-0">
+          <span className="text-xs font-semibold text-[#5C6660]">
+            Autonomous Security & Fraud Quarantine
+          </span>
+          <span className="text-xs font-semibold text-[#B9382C] bg-[#FDF1F0] border border-[#F2C9C5] px-3 py-1 rounded-full">
+            {flaggedListings.length} Quarantined Items
+          </span>
+        </div>
 
-            <div className="bg-yellow-50 border border-yellow-200 p-4 rounded-sm mb-6 flex items-start text-yellow-800 text-sm">
-              <AlertTriangle size={18} className="mr-3 flex-shrink-0 text-yellow-600 mt-0.5" />
-              <p>
-                <strong>AI flags are review alerts.</strong> Review all uploaded photos, inspection videos, and seller details before approving or rejecting.
+        <div className="flex-grow overflow-auto p-8">
+          <div className="mb-6">
+            <h1 className="font-serif text-3xl font-bold text-[#17211C]">
+              AI Safety Quarantine
+            </h1>
+            <p className="text-xs text-[#5C6660] mt-1">
+              Listings flagged for high scam risk, category mismatch, counterfeit specs, or pricing anomalies.
+            </p>
+          </div>
+
+          {loading ? (
+            <p className="text-xs text-[#237A4B] font-semibold animate-pulse">
+              Scanning quarantine records...
+            </p>
+          ) : flaggedListings.length === 0 ? (
+            <div className="bg-[#FCFBF8] border border-[#E6E2D8] rounded-2xl p-12 text-center shadow-xs">
+              <CheckCircle size={40} className="text-[#237A4B] mx-auto mb-3" />
+              <p className="text-base font-semibold text-[#17211C]">
+                Quarantine Queue Clean
+              </p>
+              <p className="text-xs text-[#5C6660] mt-1">
+                Zero products currently awaiting human forensic verification.
               </p>
             </div>
-
-            <div className="bg-white border-2 border-gray-200 rounded-sm flex-grow overflow-auto">
-              {loading ? (
-                <p className="p-8 text-center text-gray-500 font-bold animate-pulse">
-                  Loading flagged queue...
-                </p>
-              ) : flaggedListings.length === 0 ? (
-                <div className="p-12 text-center text-green-700">
-                  <CheckCircle size={48} className="mx-auto mb-3 text-carbon-primary" />
-                  <p className="font-extrabold text-lg">Flagged Queue is Clear!</p>
-                  <p className="text-xs text-gray-500 mt-1">
-                    All products are either clean and auto-approved or have been reviewed.
-                  </p>
-                </div>
-              ) : (
-                <div className="divide-y-2 divide-gray-100">
-                  {flaggedListings.map((listing) => {
-                    const photos = getListingPhotos(listing);
-                    return (
-                      <div
-                        key={listing.id}
-                        className="p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between hover:bg-gray-50 transition gap-4"
-                      >
-                        <div className="w-full sm:w-1/4">
-                          <p className="font-bold text-carbon-dark text-sm truncate">
-                            {listing.title || `Listing #${String(listing.id).substring(0, 8)}`}
-                          </p>
-                          <p className="text-xs font-black text-carbon-dark mt-0.5">
-                            ₹{listing.price?.toLocaleString()} • {listing.category || "TECH"}
-                          </p>
-                          <div className="flex items-center space-x-2 mt-1">
-                            <span className="text-[10px] font-black text-red-600 bg-red-50 border border-red-200 px-1.5 py-0.5 rounded uppercase">
-                              Risk Score: {listing.scamProbability1To10 || 8}/10
-                            </span>
-                            {listing.videoUrl && (
-                              <span className="text-[10px] font-bold text-blue-600 bg-blue-50 border border-blue-200 px-1.5 py-0.5 rounded flex items-center">
-                                <Video size={10} className="mr-1" /> Video Attached
-                              </span>
-                            )}
-                          </div>
-                        </div>
-
-                        <div className="flex items-center space-x-2">
-                          <img
-                            src={photos[0]}
-                            alt="Flagged"
-                            className="w-16 h-12 object-contain border-2 border-carbon-dark rounded-sm mix-blend-multiply bg-gray-50 p-1"
-                          />
-                          {photos.length > 1 && (
-                            <span className="text-[10px] font-bold text-gray-500 bg-gray-100 px-1.5 py-1 rounded border">
-                              +{photos.length - 1} more
-                            </span>
-                          )}
-                        </div>
-
-                        <div className="w-full sm:w-1/3 text-xs">
-                          <p className="font-bold text-red-700">AI Fraud Signal:</p>
-                          <p className="text-gray-700 mt-0.5 line-clamp-2">
-                            {listing.aiFraudReasoning || "Flagged for safety review."}
-                          </p>
-                        </div>
-
-                        <div className="flex items-center space-x-2 flex-shrink-0">
-                          <button
-                            onClick={() => {
-                              setInspectListing(listing);
-                              setInspectPhotoIndex(0);
-                            }}
-                            className="bg-gray-100 border-2 border-carbon-dark text-carbon-dark font-bold text-xs px-3 py-2 rounded hover:bg-gray-200 flex items-center shadow-[2px_2px_0px_0px_rgba(26,26,26,1)]"
-                          >
-                            <Eye size={14} className="mr-1" /> Inspect Details
-                          </button>
-                          <button
-                            onClick={() => handleApprove(listing.id)}
-                            className="bg-carbon-primary text-carbon-dark font-bold text-xs px-3 py-2 rounded shadow-[2px_2px_0px_0px_rgba(26,26,26,1)] border-2 border-carbon-dark hover:bg-carbon-secondary flex items-center"
-                          >
-                            <CheckCircle size={14} className="mr-1" /> Approve
-                          </button>
-                          <button
-                            onClick={() => handleReject(listing.id)}
-                            className="bg-white text-red-600 font-bold text-xs px-3 py-2 rounded border-2 border-red-200 hover:bg-red-50 flex items-center transition"
-                          >
-                            <X size={14} className="mr-1" /> Reject
-                          </button>
-                        </div>
+          ) : (
+            <div className="space-y-3">
+              {flaggedListings.map((listing) => (
+                <div
+                  key={listing.id}
+                  className="bg-[#FCFBF8] border border-[#E6E2D8] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xs hover:border-[#143A2B] transition"
+                >
+                  <div className="flex items-center space-x-4 min-w-0">
+                    <img
+                      src={
+                        listing.imageUrl ||
+                        "https://images.unsplash.com/photo-1632661674596-df8be070a5c5?w=500&q=80"
+                      }
+                      alt={listing.title}
+                      className="w-16 h-16 rounded-xl object-contain bg-white border border-[#E6E2D8] p-1 flex-shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="font-mono text-[10px] font-bold text-[#5C6660]">
+                          Listing #{listing.id}
+                        </span>
+                        <span className="bg-[#FDF1F0] text-[#B9382C] border border-[#F2C9C5] text-[10px] font-bold px-2 py-0.5 rounded-full">
+                          Risk: {listing.scamProbability1To10 || 8}/10
+                        </span>
                       </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          </>
-        )}
+                      <h4 className="font-semibold text-xs sm:text-sm text-[#17211C] truncate">
+                        {listing.title}
+                      </h4>
+                      <p className="text-[11px] text-[#5C6660] truncate max-w-md">
+                        {listing.aiFraudReasoning || "Flagged for anomalous specs or non-electronics keywords."}
+                      </p>
+                    </div>
+                  </div>
 
-        {activeTab === "escrow" && (
-          <div className="flex flex-col items-center justify-center h-full text-gray-400">
-            <Scale size={48} className="mb-4 opacity-50" />
-            <h2 className="text-2xl font-bold">Escrow Disputes Module</h2>
-            <p>No active disputes to mediate at this time.</p>
-          </div>
-        )}
+                  <div className="flex items-center space-x-2 shrink-0">
+                    <button
+                      onClick={() => {
+                        setInspectListing(listing);
+                        setInspectPhotoIndex(0);
+                      }}
+                      className="bg-white hover:bg-gray-50 text-[#143A2B] border border-[#D8E4DC] text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition shadow-xs"
+                    >
+                      <Eye size={14} /> Inspect Details
+                    </button>
+                    <button
+                      onClick={() => handleReject(listing.id)}
+                      className="bg-white hover:bg-[#FDF1F0] text-[#B9382C] border border-[#F2C9C5] text-xs font-semibold px-3.5 py-2 rounded-xl transition"
+                    >
+                      Reject
+                    </button>
+                    <button
+                      onClick={() => handleApprove(listing.id)}
+                      className="bg-[#143A2B] hover:bg-[#0F2D21] text-[#FCFBF8] text-xs font-semibold px-4 py-2 rounded-xl transition shadow-xs"
+                    >
+                      Approve
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* FULL INSPECTION MODAL (All Photos, Videos, Specs, Seller Profile) */}
+      {/* Forensic Inspection Modal */}
       {inspectListing && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-          <div className="bg-white border-4 border-carbon-dark w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded shadow-[8px_8px_0px_0px_rgba(26,26,26,1)] flex flex-col">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-[#FCFBF8] rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-hidden shadow-2xl border border-[#E6E2D8] flex flex-col animate-in fade-in zoom-in-95 duration-200">
             {/* Modal Header */}
-            <div className="bg-[#0f172a] text-white p-4 flex justify-between items-center border-b-4 border-carbon-primary">
-              <div>
-                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
-                  Administrative Forensic Inspection
-                </p>
-                <h2 className="text-xl font-black text-white">{inspectListing.title}</h2>
+            <div className="bg-[#143A2B] text-white px-6 py-4 flex items-center justify-between relative overflow-hidden shrink-0">
+              <BotanicalAccent variant="dark" position="top-right" className="opacity-15" />
+              <div className="relative z-10">
+                <span className="text-[10px] text-[#A3C4B2] font-semibold uppercase tracking-wider block">
+                  Trust & Safety Forensic Audit
+                </span>
+                <h3 className="font-serif text-lg font-bold text-[#FCFBF8]">
+                  {inspectListing.title}
+                </h3>
               </div>
               <button
                 onClick={() => setInspectListing(null)}
-                className="text-gray-400 hover:text-white p-1"
+                className="text-white/70 hover:text-white p-1 rounded-full hover:bg-white/10 transition relative z-10"
               >
-                <X size={24} />
+                <X size={20} />
               </button>
             </div>
 
             {/* Modal Body */}
-            <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Left Column: Media (All 3-4 Photos + Video) */}
-              <div className="space-y-4">
-                <h3 className="font-extrabold text-carbon-dark text-sm border-b pb-1">
-                  Uploaded Visual Evidence
-                </h3>
+            <div className="p-6 overflow-y-auto space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+                {/* Visual Evidence (Photos & Video) */}
+                <div className="md:col-span-7 space-y-4">
+                  <div className="bg-white rounded-2xl border border-[#E6E2D8] aspect-video flex items-center justify-center p-4 relative overflow-hidden">
+                    {(() => {
+                      const photos = getListingPhotos(inspectListing);
+                      return (
+                        <>
+                          <img
+                            src={photos[inspectPhotoIndex] || photos[0]}
+                            alt="Inspect item"
+                            className="max-h-full max-w-full object-contain mix-blend-multiply"
+                          />
+                          <span className="absolute bottom-2 right-2 bg-[#143A2B] text-white text-[10px] font-semibold px-2 py-0.5 rounded-full">
+                            Photo {inspectPhotoIndex + 1} of {photos.length}
+                          </span>
+                        </>
+                      );
+                    })()}
+                  </div>
 
-                {/* Main Selected Photo */}
-                {(() => {
-                  const photos = getListingPhotos(inspectListing);
-                  return (
-                    <div>
-                      <div className="border-2 border-carbon-dark bg-gray-50 rounded aspect-video flex items-center justify-center p-3 relative shadow-[2px_2px_0px_0px_rgba(26,26,26,1)]">
-                        <img
-                          src={photos[inspectPhotoIndex] || photos[0]}
-                          alt="Inspection Main"
-                          className="max-h-full max-w-full object-contain mix-blend-multiply"
-                        />
-                        <span className="absolute bottom-2 left-2 bg-carbon-dark text-white text-[10px] font-black px-2 py-0.5 rounded">
-                          Photo {inspectPhotoIndex + 1} of {photos.length}
-                        </span>
+                  {/* Thumbnail Strip */}
+                  {(() => {
+                    const photos = getListingPhotos(inspectListing);
+                    return photos.length > 1 ? (
+                      <div className="flex gap-2 overflow-x-auto pb-1">
+                        {photos.map((p, idx) => (
+                          <button
+                            key={idx}
+                            onClick={() => setInspectPhotoIndex(idx)}
+                            className={`w-14 h-14 rounded-lg overflow-hidden border-2 bg-white flex items-center justify-center shrink-0 ${
+                              inspectPhotoIndex === idx
+                                ? "border-[#143A2B]"
+                                : "border-[#E6E2D8]"
+                            }`}
+                          >
+                            <img src={p} alt="Thumb" className="w-full h-full object-cover" />
+                          </button>
+                        ))}
                       </div>
+                    ) : null;
+                  })()}
 
-                      {/* Photo Thumbnails Gallery */}
-                      {photos.length > 1 && (
-                        <div className="flex gap-2 mt-2 overflow-x-auto pb-1">
-                          {photos.map((pUrl, idx) => (
-                            <button
-                              key={idx}
-                              onClick={() => setInspectPhotoIndex(idx)}
-                              className={`w-16 h-16 border-2 rounded p-1 bg-white flex-shrink-0 transition ${
-                                inspectPhotoIndex === idx
-                                  ? "border-carbon-primary shadow-[2px_2px_0px_0px_rgba(46,204,113,1)]"
-                                  : "border-gray-300 opacity-60 hover:opacity-100"
-                              }`}
-                            >
-                              <img
-                                src={pUrl}
-                                alt={`Thumb ${idx + 1}`}
-                                className="w-full h-full object-contain mix-blend-multiply"
-                              />
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })()}
-
-                {/* Video Inspection Player */}
-                <div>
-                  <h4 className="font-bold text-xs text-carbon-dark mb-1 flex items-center">
-                    <Video size={14} className="mr-1 text-carbon-primary" />
-                    360° Verification Video
-                  </h4>
-                  {inspectListing.videoUrl ? (
-                    <div className="border-2 border-carbon-dark rounded bg-black overflow-hidden shadow-[2px_2px_0px_0px_rgba(26,26,26,1)]">
+                  {/* Video Inspection */}
+                  {inspectListing.videoUrl && (
+                    <div className="space-y-1.5">
+                      <span className="text-xs font-semibold text-[#143A2B] flex items-center gap-1.5">
+                        <Video size={14} /> 360° Verification Video
+                      </span>
                       <video
                         src={inspectListing.videoUrl}
                         controls
-                        className="w-full max-h-52 object-contain"
+                        className="w-full rounded-xl aspect-video bg-black"
                       />
-                    </div>
-                  ) : (
-                    <div className="bg-gray-100 border border-gray-200 p-3 rounded text-center text-xs text-gray-500 italic">
-                      No inspection video attached with this submission.
                     </div>
                   )}
                 </div>
-              </div>
 
-              {/* Right Column: Listing Details, AI Forensics, Seller */}
-              <div className="space-y-4 text-xs">
-                {/* Financials & Category */}
-                <div className="bg-gray-50 border-2 border-gray-200 p-4 rounded space-y-2">
-                  <div className="flex justify-between items-center">
-                    <span className="text-gray-500 font-bold">Declared Listing Price:</span>
-                    <span className="text-xl font-black text-carbon-dark">
-                      ₹{inspectListing.price?.toLocaleString()}
-                    </span>
+                {/* AI Reasoning, Specs & Seller Info */}
+                <div className="md:col-span-5 space-y-4">
+                  {/* Financials */}
+                  <div className="bg-white rounded-xl border border-[#E6E2D8] p-4 space-y-1.5">
+                    <div className="flex justify-between items-center text-xs">
+                      <span className="text-[#5C6660]">Declared Price:</span>
+                      <span className="font-bold text-base text-[#17211C]">
+                        ₹{inspectListing.price?.toLocaleString()}
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-center text-xs">
+                      <span className="text-[#5C6660]">Category:</span>
+                      <span className="font-semibold uppercase bg-[#EAE6DC] text-[#5C6660] text-[10px] px-2 py-0.5 rounded">
+                        {inspectListing.category}
+                      </span>
+                    </div>
                   </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-gray-500 font-bold">Category:</span>
-                    <span className="font-extrabold uppercase bg-gray-200 px-2 py-0.5 rounded text-[11px]">
-                      {inspectListing.category}
-                    </span>
-                  </div>
-                </div>
 
-                {/* AI Safety Report */}
-                <div className="bg-red-50 border-2 border-red-300 p-4 rounded space-y-2 text-red-900">
-                  <div className="flex justify-between items-center border-b border-red-200 pb-2">
-                    <span className="font-extrabold flex items-center">
-                      <ShieldAlert size={16} className="mr-1.5 text-red-600" /> AI Scam Assessment
-                    </span>
-                    <span className="bg-red-600 text-white font-black px-2 py-0.5 rounded text-[10px]">
-                      Risk Score: {inspectListing.scamProbability1To10 || 8}/10
-                    </span>
+                  {/* AI Scam Assessment Box */}
+                  <div className="bg-[#FDF1F0] border border-[#F2C9C5] rounded-xl p-4 space-y-2 text-xs">
+                    <div className="flex justify-between items-center border-b border-[#F2C9C5] pb-2">
+                      <span className="font-bold text-[#B9382C] flex items-center gap-1.5">
+                        <ShieldAlert size={15} /> AI Scam Assessment
+                      </span>
+                      <span className="bg-[#B9382C] text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                        Risk Score: {inspectListing.scamProbability1To10 || 8}/10
+                      </span>
+                    </div>
+                    <p className="text-[#8B2B20] leading-relaxed">
+                      <strong>Reasoning:</strong> {inspectListing.aiFraudReasoning || "Flagged for manual inspection."}
+                    </p>
+                    <p className="text-[#8B2B20] text-[11px]">
+                      <strong>Specs:</strong> {inspectListing.hardwareSpecs || "Standard device model"}
+                    </p>
                   </div>
-                  <p className="text-xs leading-relaxed">
-                    <strong>Reasoning Log:</strong> {inspectListing.aiFraudReasoning || "Flagged for manual review."}
-                  </p>
-                  <p className="text-[11px] text-gray-700">
-                    <strong>Detected Specs:</strong> {inspectListing.hardwareSpecs || "Standard device model"}
-                  </p>
-                </div>
 
-                {/* User Description */}
-                <div>
-                  <h4 className="font-bold text-gray-500 uppercase tracking-wider text-[10px] mb-1">
-                    Seller Description
-                  </h4>
-                  <div className="bg-gray-50 border border-gray-200 p-3 rounded text-gray-700 whitespace-pre-wrap max-h-36 overflow-y-auto">
-                    {inspectListing.description}
+                  {/* Seller Description */}
+                  <div className="bg-white rounded-xl border border-[#E6E2D8] p-3 text-xs space-y-1">
+                    <span className="text-[10px] uppercase tracking-wider text-[#5C6660] font-semibold">
+                      Seller Description
+                    </span>
+                    <p className="text-[#5C6660] whitespace-pre-line leading-relaxed max-h-28 overflow-y-auto">
+                      {inspectListing.description}
+                    </p>
                   </div>
-                </div>
 
-                {/* Seller Profile */}
-                <div className="bg-gray-50 border border-gray-200 p-3 rounded space-y-1">
-                  <p className="font-bold text-gray-500 uppercase tracking-wider text-[10px]">
-                    Seller Profile & Hub
-                  </p>
-                  <p className="font-extrabold text-carbon-dark text-sm flex items-center">
-                    <User size={13} className="mr-1.5 text-gray-400" />
-                    {inspectListing.seller?.name || "Registered User"}
-                  </p>
-                  <p className="text-gray-600 flex items-center">
-                    <Phone size={12} className="mr-1.5 text-gray-400" />
-                    {inspectListing.seller?.phone || "N/A"}
-                  </p>
-                  <p className="text-gray-600 flex items-center">
-                    <MapPin size={12} className="mr-1.5 text-gray-400" />
-                    {inspectListing.seller?.city || "Kothrud, Pune"} {inspectListing.seller?.pinCode ? `(${inspectListing.seller.pinCode})` : ""}
-                  </p>
+                  {/* Seller Profile & Hub */}
+                  <div className="bg-white rounded-xl border border-[#E6E2D8] p-3 text-xs space-y-1">
+                    <span className="text-[10px] uppercase tracking-wider text-[#5C6660] font-semibold">
+                      Seller Profile & Hub
+                    </span>
+                    <p className="font-semibold text-[#17211C] flex items-center gap-1.5">
+                      <User size={12} className="text-[#5C6660]" />
+                      {inspectListing.seller?.name || "Registered User"}
+                    </p>
+                    <p className="text-[#5C6660] flex items-center gap-1.5">
+                      <Phone size={12} className="text-[#5C6660]" />
+                      {inspectListing.seller?.phone || "N/A"}
+                    </p>
+                    <p className="text-[#5C6660] flex items-center gap-1.5">
+                      <MapPin size={12} className="text-[#237A4B]" />
+                      {inspectListing.seller?.city || "Kothrud, Pune"}{" "}
+                      {inspectListing.seller?.pinCode ? `(${inspectListing.seller.pinCode})` : ""}
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
 
             {/* Modal Actions Footer */}
-            <div className="bg-gray-50 border-t-2 border-gray-200 p-4 flex justify-end space-x-3 mt-auto">
+            <div className="bg-[#FCFBF8] border-t border-[#E6E2D8] p-4 flex justify-end gap-3 shrink-0">
               <button
                 onClick={() => setInspectListing(null)}
-                className="px-4 py-2 border-2 border-gray-300 font-bold text-xs rounded hover:bg-gray-100"
+                className="px-4 py-2 border border-[#E6E2D8] text-xs font-semibold text-[#5C6660] rounded-xl hover:bg-white transition"
               >
                 Close
               </button>
               <button
                 onClick={() => handleReject(inspectListing.id)}
-                className="bg-white text-red-600 border-2 border-red-300 font-bold text-xs px-5 py-2 rounded hover:bg-red-50 flex items-center"
+                className="bg-white text-[#B9382C] border border-[#F2C9C5] hover:bg-[#FDF1F0] text-xs font-semibold px-4 py-2 rounded-xl transition"
               >
-                <X size={14} className="mr-1.5" /> Reject & Delete Listing
+                Reject & Delete
               </button>
               <button
                 onClick={() => handleApprove(inspectListing.id)}
-                className="bg-carbon-primary text-carbon-dark font-black text-xs px-6 py-2.5 rounded border-2 border-carbon-dark shadow-[3px_3px_0px_0px_rgba(26,26,26,1)] hover:bg-carbon-secondary flex items-center"
+                className="bg-[#143A2B] hover:bg-[#0F2D21] text-[#FCFBF8] text-xs font-semibold px-5 py-2 rounded-xl transition shadow-xs"
               >
-                <CheckCircle size={14} className="mr-1.5" /> Approve & Publish to Marketplace ↗
+                Approve & Publish to Marketplace →
               </button>
             </div>
           </div>

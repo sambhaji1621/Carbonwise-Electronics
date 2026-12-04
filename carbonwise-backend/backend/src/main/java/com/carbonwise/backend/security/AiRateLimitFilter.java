@@ -51,7 +51,8 @@ public class AiRateLimitFilter extends OncePerRequestFilter {
             if (!bucket.tryConsume(1)) {
                 response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
                 response.setContentType("application/json");
-                response.setHeader("Access-Control-Allow-Origin", "http://localhost:5173");
+                String origin = request.getHeader("Origin");
+                response.setHeader("Access-Control-Allow-Origin", origin != null ? origin : "*");
                 response.setHeader("Access-Control-Allow-Credentials", "true");
                 response.getWriter().write("{\"message\":\"Layer 1 Security: AI Analysis rate limit exceeded (Max 20 per hour). Please try again later.\"}");
                 return;

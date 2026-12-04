@@ -150,6 +150,13 @@ public class ProductController {
         return ResponseEntity.ok(productRepository.findByStatusOrderByCreatedAtDesc(ListingStatus.ACTIVE));
     }
 
+    @GetMapping("/stats")
+    public ResponseEntity<java.util.Map<String, Object>> getCommunityStats() {
+        java.math.BigDecimal totalCredits = userRepository.sumTotalCarbonCredits();
+        long totalCo2e = totalCredits != null ? Math.round(totalCredits.doubleValue()) : 0L;
+        return ResponseEntity.ok(java.util.Map.of("totalCo2eAvoided", totalCo2e));
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<?> getProductById(@PathVariable UUID id) {
         return productRepository.findById(id)

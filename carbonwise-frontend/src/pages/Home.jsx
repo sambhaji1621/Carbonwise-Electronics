@@ -1,11 +1,13 @@
 import { useState, useEffect } from "react";
-import { Leaf, Search, MapPin, ShieldCheck, ChevronDown, X } from "lucide-react";
+import { Leaf, Search, MapPin, ShieldCheck, ChevronDown, X, ArrowRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import api from "../api/axiosConfig"; // Connects to Spring Boot
+import api from "../api/axiosConfig";
+import BotanicalAccent from "../components/BotanicalAccent";
 
 export default function Home() {
   const navigate = useNavigate();
   const [products, setProducts] = useState([]);
+  const [totalCo2e, setTotalCo2e] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
@@ -16,8 +18,12 @@ export default function Home() {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const response = await api.get("/products");
-        setProducts(response.data || []);
+        const [productsRes, statsRes] = await Promise.all([
+          api.get("/products"),
+          api.get("/products/stats").catch(() => ({ data: { totalCo2eAvoided: 0 } })),
+        ]);
+        setProducts(productsRes.data || []);
+        setTotalCo2e(statsRes.data?.totalCo2eAvoided ?? 0);
         setLoading(false);
       } catch (err) {
         console.error("Error fetching products:", err);
@@ -85,70 +91,77 @@ export default function Home() {
   });
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-10 pb-16">
       {/* Hero Section */}
-      <div className="bg-[#f2fcf5] border-b-4 border-carbon-dark -mx-6 px-6 py-8">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          <div className="lg:col-span-8">
-            <p className="text-carbon-primary font-bold uppercase tracking-widest text-xs mb-3 flex items-center">
-              <span className="w-6 h-0.5 bg-carbon-primary mr-3"></span>
-              The Circular Electronics Marketplace
-            </p>
-            <h1 className="text-4xl lg:text-5xl font-extrabold text-carbon-dark leading-tight mb-3">
-              Turn E-Waste into Impact.
-              <br />
-              Buy AI-Verified Electronics.
-            </h1>
-            <p className="text-gray-500 text-base max-w-xl">
-              Great tech deserves another chapter. Shop verified. Pay protected.
-              Keep it circular.
-            </p>
-          </div>
-
-          <div className="lg:col-span-4 flex flex-col justify-center border-2 border-carbon-dark p-6 bg-white shadow-[4px_4px_0px_0px_rgba(26,26,26,1)]">
-            <p className="text-carbon-secondary font-bold text-xs flex items-center mb-2 tracking-wide uppercase">
-              <Leaf size={14} className="mr-2" /> Less Waste. More Possibility.
-            </p>
-            <h2 className="text-4xl font-black text-carbon-dark mb-1">
-              24,850 kg
-            </h2>
-            <p className="text-gray-500 text-xs leading-relaxed">
-              CO2e avoided by our community.
-              <br />
-              One second life at a time.
-            </p>
-          </div>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center pt-2">
+        {/* Left Hero Content */}
+        <div className="lg:col-span-7 space-y-4">
+          <p className="text-xs uppercase tracking-widest text-[#4A6356] font-semibold flex items-center gap-2">
+            <span className="w-5 h-[1.5px] bg-[#4A6356]"></span>
+            The Circular Electronics Marketplace
+          </p>
+          <h1 className="font-serif text-4xl sm:text-5xl lg:text-[56px] font-bold text-[#17211C] leading-[1.12] tracking-tight">
+            Turn E-Waste into Impact.
+            <br />
+            Buy AI-Verified Electronics.
+          </h1>
+          <p className="text-[#5C6660] text-sm sm:text-base max-w-xl leading-relaxed">
+            Great tech deserves another chapter. Shop verified. Pay protected.
+            Keep it circular.
+          </p>
         </div>
 
-        {/* Search Bar with Functional Location Selector */}
-        <div className="max-w-7xl mx-auto mt-8 flex flex-col md:flex-row border-2 border-carbon-dark bg-white shadow-[4px_4px_0px_0px_rgba(26,26,26,1)] w-full">
-          {/* Keyword Search */}
-          <div className="flex items-center flex-grow px-4 border-b-2 md:border-b-0 md:border-r-2 border-gray-200">
-            <Search className="text-gray-400 mr-3 flex-shrink-0" size={20} />
+        {/* Right Signature Hero Card */}
+        <div className="lg:col-span-5">
+          <div className="bg-[#143A2B] rounded-3xl p-8 relative overflow-hidden text-[#FCFBF8] shadow-[0_12px_32px_-6px_rgba(20,58,43,0.18)]">
+            <BotanicalAccent variant="dark" position="right-edge" />
+            <div className="relative z-10 space-y-2.5 max-w-xs">
+              <p className="text-[11px] font-semibold tracking-wider text-[#A3C4B2] uppercase">
+                Less Waste. More Possibility.
+              </p>
+              <h2 className="font-serif text-4xl sm:text-5xl font-bold text-[#FCFBF8] tracking-tight">
+                {totalCo2e.toLocaleString()} kg
+              </h2>
+              <p className="text-xs sm:text-sm text-[#D8E4DC] leading-relaxed">
+                CO2e avoided by our community.
+                <br />
+                One second life at a time.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Search & Location Filter Bar */}
+      <div className="space-y-3.5">
+        <div className="bg-white rounded-2xl border border-[#E6E2D8] shadow-[0_4px_20px_-4px_rgba(20,58,43,0.06)] p-2 sm:p-2.5 flex flex-col md:flex-row items-stretch md:items-center gap-2">
+          {/* Search Input */}
+          <div className="flex items-center flex-grow pl-3 pr-2 py-1">
+            <Search size={18} className="text-[#5C6660] shrink-0 mr-3" />
             <input
               type="text"
+              placeholder="Search laptops, smartphones, tablets and more..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search laptops, smartphones, tablets and more..."
-              className="w-full py-3 focus:outline-none text-base font-medium placeholder-gray-400"
+              className="w-full bg-transparent text-sm text-[#17211C] placeholder-[#5C6660] focus:outline-none"
             />
             {searchTerm && (
               <button
                 onClick={() => setSearchTerm("")}
-                className="text-xs font-bold text-gray-400 hover:text-gray-600 px-2"
+                className="text-[#5C6660] hover:text-[#17211C] p-1"
               >
-                Clear
+                <X size={16} />
               </button>
             )}
           </div>
 
-          {/* Interactive Location Dropdown */}
-          <div className="flex items-center px-4 border-b-2 md:border-b-0 md:border-r-2 border-gray-200 bg-white relative">
-            <MapPin className="text-carbon-primary mr-2 flex-shrink-0" size={18} />
+          {/* Location Selector Dropdown */}
+          <div className="border-t md:border-t-0 md:border-l border-[#E6E2D8] px-3 py-1 flex items-center shrink-0">
+            <MapPin size={15} className="text-[#237A4B] mr-2 shrink-0" />
             <select
               value={selectedLocation}
               onChange={(e) => setSelectedLocation(e.target.value)}
-              className="py-3 bg-transparent font-bold text-carbon-dark text-sm focus:outline-none cursor-pointer pr-4 appearance-none"
+              className="bg-transparent text-xs sm:text-sm font-medium text-[#17211C] focus:outline-none cursor-pointer pr-4"
             >
               <option value="ALL">All Locations</option>
               {availableLocations.map((loc) => (
@@ -157,37 +170,28 @@ export default function Home() {
                 </option>
               ))}
             </select>
-            <ChevronDown size={14} className="text-gray-500 pointer-events-none -ml-2 mr-2" />
-            {selectedLocation !== "ALL" && (
-              <button
-                onClick={() => setSelectedLocation("ALL")}
-                className="text-gray-400 hover:text-gray-600 p-1"
-                title="Reset location"
-              >
-                <X size={14} />
-              </button>
-            )}
           </div>
 
+          {/* Search Button */}
           <button
             onClick={() => {}}
-            className="bg-carbon-dark text-white font-bold px-8 py-3 hover:bg-gray-800 transition whitespace-nowrap"
+            className="bg-[#143A2B] hover:bg-[#0F2D21] text-[#FCFBF8] text-sm font-semibold px-6 py-2.5 rounded-xl transition-all shadow-xs"
           >
             Search
           </button>
         </div>
 
-        {/* Category Filter Pills & Active Filter Status */}
-        <div className="max-w-7xl mx-auto mt-4 flex flex-wrap items-center justify-between gap-2">
+        {/* Category Pills & Active Filter Tag */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
           <div className="flex flex-wrap gap-2">
             {categories.map((cat) => (
               <button
                 key={cat.value}
                 onClick={() => setSelectedCategory(cat.value)}
-                className={`text-xs font-bold px-4 py-1.5 rounded-full border-2 transition ${
+                className={`px-4 py-1.5 rounded-full text-xs transition-all duration-150 ${
                   selectedCategory === cat.value
-                    ? "bg-carbon-dark text-white border-carbon-dark shadow-[2px_2px_0px_0px_rgba(46,204,113,1)]"
-                    : "bg-white text-gray-600 border-gray-300 hover:border-carbon-dark"
+                    ? "bg-[#5D7A68] text-white font-semibold shadow-xs"
+                    : "bg-[#EAE6DC] text-[#17211C] hover:bg-[#E0DBD0] font-medium"
                 }`}
               >
                 {cat.label}
@@ -195,14 +199,13 @@ export default function Home() {
             ))}
           </div>
 
-          {/* Active location indicator tag */}
           {selectedLocation !== "ALL" && (
-            <div className="text-xs font-bold bg-green-100 text-carbon-dark border border-carbon-primary px-3 py-1 rounded-full flex items-center">
-              <MapPin size={12} className="mr-1 text-carbon-primary" />
+            <div className="bg-[#E8F0EB] text-[#143A2B] border border-[#D8E4DC] text-xs font-medium px-3 py-1 rounded-full flex items-center">
+              <MapPin size={12} className="mr-1 text-[#237A4B]" />
               Location: {selectedLocation}
               <button
                 onClick={() => setSelectedLocation("ALL")}
-                className="ml-2 hover:text-red-500"
+                className="ml-2 hover:text-[#B9382C]"
               >
                 ×
               </button>
@@ -211,32 +214,38 @@ export default function Home() {
         </div>
       </div>
 
-      <div className="flex justify-between items-end">
+      {/* Grid Header */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-2 pt-2 border-t border-[#E6E2D8]">
         <div>
-          <h3 className="text-xl font-extrabold text-carbon-dark">
+          <h3 className="font-serif text-2xl font-bold text-[#17211C] tracking-tight">
             Good tech. Great second lives.
           </h3>
-          <p className="text-gray-500 text-sm mt-1">
+          <p className="text-[#5C6660] text-xs sm:text-sm mt-0.5">
             {filteredProducts.length} verified listings available
             {selectedLocation !== "ALL" ? ` in ${selectedLocation}` : " across all regions"}
           </p>
         </div>
-        <span className="text-sm font-bold text-gray-600 hidden md:flex items-center">
-          Every purchase protected by Carbonwise Escrow ↗
-        </span>
+        <a
+          href="/how-it-works"
+          className="text-xs font-semibold text-[#5C6660] hover:text-[#143A2B] flex items-center transition"
+        >
+          Every purchase protected by Carbonwise Escrow →
+        </a>
       </div>
 
       {/* Dynamic Product Grid */}
       {loading ? (
-        <div className="text-center py-10 font-bold text-carbon-primary animate-pulse">
-          Loading marketplace...
+        <div className="text-center py-16 font-medium text-[#237A4B] animate-pulse">
+          Loading verified marketplace listings...
         </div>
       ) : error ? (
-        <div className="text-center py-10 font-bold text-red-500">{error}</div>
+        <div className="text-center py-16 font-medium text-[#B9382C]">{error}</div>
       ) : filteredProducts.length === 0 ? (
-        <div className="bg-white border-2 border-carbon-dark p-12 text-center shadow-[4px_4px_0px_0px_rgba(26,26,26,1)]">
-          <p className="text-lg font-bold text-carbon-dark mb-2">No matching products found.</p>
-          <p className="text-sm text-gray-500 mb-4">
+        <div className="bg-[#FCFBF8] border border-[#E6E2D8] rounded-2xl p-12 text-center shadow-xs">
+          <p className="text-base font-semibold text-[#17211C] mb-1">
+            No matching products found.
+          </p>
+          <p className="text-xs text-[#5C6660] mb-5">
             No devices found for the current filters
             {selectedLocation !== "ALL" ? ` in ${selectedLocation}` : ""}.
           </p>
@@ -246,53 +255,58 @@ export default function Home() {
               setSelectedCategory("ALL");
               setSelectedLocation("ALL");
             }}
-            className="bg-carbon-primary text-carbon-dark font-black px-6 py-2.5 rounded border-2 border-carbon-dark shadow-[2px_2px_0px_0px_rgba(26,26,26,1)]"
+            className="bg-[#143A2B] hover:bg-[#0F2D21] text-[#FCFBF8] font-semibold px-5 py-2 rounded-full text-xs transition"
           >
             Reset All Filters
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 pb-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {filteredProducts.map((product) => (
             <div
               key={product.id}
               onClick={() => navigate(`/product/${product.id}`)}
-              className="bg-white border-2 border-carbon-dark flex flex-col cursor-pointer hover:shadow-[4px_4px_0px_0px_rgba(26,26,26,1)] transition-all"
+              className="group bg-[#FCFBF8] rounded-2xl border border-[#E6E2D8] overflow-hidden hover:shadow-[0_8px_25px_-5px_rgba(20,58,43,0.09)] hover:-translate-y-1 transition-all duration-200 cursor-pointer flex flex-col"
             >
-              <div className="relative h-48 bg-gray-100 flex items-center justify-center border-b-2 border-carbon-dark overflow-hidden">
+              {/* Product Thumbnail with AI Verified Badge */}
+              <div className="relative aspect-[4/3] bg-white flex items-center justify-center p-4 border-b border-[#E6E2D8] overflow-hidden">
                 <img
                   src={
                     product.imageUrl ||
                     "https://images.unsplash.com/photo-1632661674596-df8be070a5c5?w=500&q=80"
                   }
                   alt={product.title}
-                  className="object-cover h-full w-full mix-blend-multiply"
+                  className="object-contain h-full w-full mix-blend-multiply group-hover:scale-105 transition-transform duration-300"
                 />
-                <div className="absolute bottom-3 left-3 bg-white px-2 py-1 border-2 border-carbon-dark flex items-center text-xs font-bold shadow-[2px_2px_0px_0px_rgba(26,26,26,1)]">
-                  <ShieldCheck size={14} className="mr-1 text-carbon-dark" /> AI
-                  Verified
+                <div className="absolute top-3 left-3 bg-[#E6F4EC] text-[#237A4B] px-2.5 py-1 rounded-full flex items-center text-[10px] font-semibold shadow-xs">
+                  <ShieldCheck size={12} className="mr-1 text-[#237A4B]" /> AI Verified
                 </div>
               </div>
+
+              {/* Card Body */}
               <div className="p-4 flex flex-col flex-grow">
-                <div className="flex justify-between items-start mb-1">
-                  <h4 className="font-bold text-carbon-dark truncate pr-2">
+                <div className="flex justify-between items-start gap-2 mb-1">
+                  <h4 className="font-semibold text-sm text-[#17211C] truncate flex-grow">
                     {product.title || product.name}
                   </h4>
-                  <span className="font-black text-carbon-dark">
+                  <span className="font-bold text-sm text-[#17211C] shrink-0">
                     ₹{product.price?.toLocaleString()}
                   </span>
                 </div>
-                <p className="text-xs text-gray-500 mb-4 line-clamp-2">
+
+                <p className="text-xs text-[#5C6660] mb-4 line-clamp-2 leading-relaxed min-h-[32px]">
                   {product.description}
                 </p>
-                <div className="mt-auto pt-4 border-t border-gray-100 flex justify-between items-center">
-                  <span className="text-xs text-gray-500 flex items-center font-medium">
-                    <MapPin size={12} className="mr-1 text-carbon-primary flex-shrink-0" />
-                    <span className="truncate max-w-[130px]">
+
+                {/* Card Footer: Location & Category */}
+                <div className="mt-auto pt-3 border-t border-[#E6E2D8] flex justify-between items-center text-xs text-[#5C6660]">
+                  <span className="flex items-center">
+                    <MapPin size={12} className="mr-1 text-[#237A4B] shrink-0" />
+                    <span className="truncate max-w-[125px]">
                       {product.seller?.city || product.location || "Kothrud, Pune"}
                     </span>
                   </span>
-                  <span className="text-[10px] font-black uppercase tracking-wider bg-gray-100 px-2 py-0.5 rounded text-gray-600">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider bg-[#EAE6DC] text-[#5C6660] px-2 py-0.5 rounded">
                     {product.category || "TECH"}
                   </span>
                 </div>

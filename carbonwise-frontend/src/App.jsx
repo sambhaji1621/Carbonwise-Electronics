@@ -59,7 +59,7 @@ function Layout({ children }) {
             navigate("/recycler-dashboard", { replace: true });
           }
         })
-        .catch((err) => console.error("Could not fetch user data"));
+        .catch(() => console.error("Could not fetch user data"));
     } else {
       setUserData(null);
     }
@@ -102,91 +102,102 @@ function Layout({ children }) {
     return null;
   }
 
+  const isActive = (path) => {
+    if (path === "/" && location.pathname === "/") return true;
+    if (path !== "/" && location.pathname.startsWith(path)) return true;
+    return false;
+  };
+
+  const navLinkClass = (path) => `
+    relative text-sm transition-colors py-2 flex items-center
+    ${isActive(path)
+      ? "text-[#143A2B] font-semibold after:content-[''] after:absolute after:-bottom-[17px] after:left-0 after:right-0 after:h-[2.5px] after:bg-[#143A2B]"
+      : "text-[#5C6660] font-medium hover:text-[#143A2B]"
+    }
+  `;
+
   return (
-    <div className="min-h-screen font-sans text-carbon-dark bg-[#f8fafc]">
-      <nav className="bg-white border-b-4 border-carbon-dark px-6 py-4">
+    <div className="min-h-screen font-sans text-[#17211C] bg-[#F5F3EE] flex flex-col">
+      {/* Top Navbar */}
+      <header className="sticky top-0 z-40 bg-[#F5F3EE]/95 backdrop-blur-md border-b border-[#E6E2D8] px-6 py-3.5 transition-all">
         <div className="max-w-7xl mx-auto flex justify-between items-center">
-          <div className="flex items-center space-x-8">
-            <Link to="/" className="flex items-center space-x-2">
-              <div className="bg-carbon-primary text-white p-1.5 rounded-md">
-                <Leaf size={24} />
+          {/* Left: Brand Logo & Links */}
+          <div className="flex items-center space-x-10">
+            <Link to="/" className="flex items-center space-x-2.5 group">
+              <div className="w-8 h-8 rounded-full bg-[#143A2B] text-[#FCFBF8] flex items-center justify-center transition-transform group-hover:scale-105">
+                <Leaf size={18} strokeWidth={2.2} />
               </div>
-              <span className="text-2xl font-extrabold tracking-tight">
+              <span className="font-serif text-2xl font-bold tracking-tight text-[#143A2B]">
                 Carbonwise
               </span>
             </Link>
-            <div className="hidden md:flex space-x-6 font-semibold text-sm">
-              <Link to="/" className="hover:text-carbon-primary transition">
+
+            <nav className="hidden md:flex items-center space-x-7">
+              <Link to="/" className={navLinkClass("/")}>
                 Marketplace
               </Link>
-              <Link
-                to="/how-it-works"
-                className="hover:text-carbon-primary transition"
-              >
+              <Link to="/how-it-works" className={navLinkClass("/how-it-works")}>
                 How it works
               </Link>
-              {/* Standard marketplace user routes */}
-              <Link
-                to="/recycle"
-                className="text-carbon-secondary hover:text-carbon-primary"
-              >
+              <Link to="/recycle" className={navLinkClass("/recycle")}>
                 Recycle
               </Link>
               {token && (
-                <Link
-                  to="/orders"
-                  className="hover:text-carbon-primary transition"
-                >
+                <Link to="/orders" className={navLinkClass("/orders")}>
                   Orders & Escrow
                 </Link>
               )}
-            </div>
+            </nav>
           </div>
 
-          <div className="flex items-center space-x-4">
+          {/* Right Controls */}
+          <div className="flex items-center space-x-3.5">
             {token ? (
               <>
                 <Link
                   to="/sell"
-                  className="bg-carbon-dark text-white font-bold text-sm px-5 py-2.5 rounded hover:bg-gray-800 transition"
+                  className="bg-[#143A2B] hover:bg-[#0F2D21] text-[#FCFBF8] text-sm font-semibold px-5 py-2.5 rounded-full shadow-sm hover:shadow transition-all duration-200 transform hover:-translate-y-0.5"
                 >
                   Sell Item
                 </Link>
 
                 {/* Dynamic Carbon Credits */}
-                <div className="hidden md:flex items-center space-x-2 border-2 border-carbon-primary text-carbon-secondary font-bold text-sm px-4 py-2 rounded-full bg-green-50">
-                  <Leaf size={16} />
+                <div className="hidden lg:flex items-center space-x-2 bg-[#E8F0EB] text-[#143A2B] border border-[#D8E4DC] text-xs font-semibold px-3.5 py-2 rounded-full">
+                  <Leaf size={14} className="text-[#237A4B]" />
                   <span>
-                    Green Credit Wallet: {userData ? userData.carbonCredits : 0}{" "}
-                    kg CO2e
+                    Green Credit Wallet: {userData ? userData.carbonCredits : 0} kg CO2e
                   </span>
                 </div>
 
                 <Link
                   to="/dashboard"
-                  className="flex items-center space-x-2 bg-gray-100 px-4 py-2 rounded-full border-2 border-carbon-dark hover:bg-gray-200 transition"
+                  className="flex items-center space-x-2 bg-white/80 hover:bg-white text-[#17211C] border border-[#E6E2D8] px-3.5 py-1.5 rounded-full text-xs md:text-sm font-semibold shadow-xs hover:shadow-sm transition"
                 >
-                  <User size={18} />
-                  <span className="font-bold text-sm">
-                    {userData ? userData.name : "Profile"}
-                  </span>
+                  <div className="w-6 h-6 rounded-full bg-[#E8F0EB] text-[#143A2B] flex items-center justify-center">
+                    <User size={13} />
+                  </div>
+                  <span>{userData ? userData.name : "Samarth"}</span>
                 </Link>
 
                 <button
                   onClick={handleLogout}
-                  className="text-gray-500 hover:text-red-500 transition p-2"
+                  title="Log out"
+                  className="text-[#5C6660] hover:text-[#B9382C] p-2 rounded-full hover:bg-white/60 transition"
                 >
-                  <LogOut size={20} />
+                  <LogOut size={18} />
                 </button>
               </>
             ) : (
-              <div className="space-x-3 text-sm font-bold">
-                <Link to="/login" className="hover:text-carbon-primary">
+              <div className="flex items-center space-x-3 text-sm">
+                <Link
+                  to="/login"
+                  className="text-[#143A2B] font-semibold px-4 py-2 hover:text-[#0F2D21] transition"
+                >
                   Login
                 </Link>
                 <Link
                   to="/register"
-                  className="border-2 border-carbon-dark px-4 py-2 rounded hover:bg-gray-50"
+                  className="bg-[#143A2B] hover:bg-[#0F2D21] text-[#FCFBF8] font-semibold px-5 py-2 rounded-full shadow-sm transition"
                 >
                   Register
                 </Link>
@@ -194,21 +205,27 @@ function Layout({ children }) {
             )}
           </div>
         </div>
-      </nav>
-      <main className="max-w-7xl mx-auto px-6 py-8 flex-grow">{children}</main>
+      </header>
+
+      {/* Main Container */}
+      <main className="max-w-7xl mx-auto px-6 py-8 flex-grow w-full">
+        {children}
+      </main>
 
       {/* Global Footer */}
-      <footer className="border-t-4 border-carbon-dark bg-white py-8 mt-12">
-        <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-gray-500">
-          <div className="flex items-center space-x-2">
-            <div className="bg-carbon-primary text-white p-1 rounded-sm">
-              <Leaf size={16} />
+      <footer className="border-t border-[#E6E2D8] bg-[#F5F3EE] py-8 mt-auto">
+        <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-[#5C6660]">
+          <div className="flex items-center space-x-2.5">
+            <div className="w-6 h-6 rounded-full bg-[#143A2B] text-white flex items-center justify-center">
+              <Leaf size={13} />
             </div>
-            <span className="font-extrabold text-carbon-dark text-sm">Carbonwise Electronics</span>
+            <span className="font-serif font-bold text-[#143A2B] text-sm">
+              Carbonwise Electronics
+            </span>
             <span>© 2026. All rights reserved.</span>
           </div>
 
-          <p className="text-center md:text-right text-[11px] text-gray-500 max-w-xl">
+          <p className="text-center md:text-right text-[11px] text-[#5C6660] max-w-xl leading-relaxed">
             * <strong>Disclaimer:</strong> Carbon footprint metrics and avoided CO2e figures are approximate estimates calculated from standard circular economy lifecycle assessment (LCA) benchmarks, not exact values.
           </p>
         </div>

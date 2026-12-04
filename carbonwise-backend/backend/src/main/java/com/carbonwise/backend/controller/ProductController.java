@@ -10,6 +10,7 @@ import com.carbonwise.backend.repository.UserRepository;
 import com.carbonwise.backend.service.CarbonMathService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpHeaders;
@@ -20,6 +21,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -43,6 +45,9 @@ public class ProductController {
     private final CarbonMathService carbonMathService;
 
     private static final String UPLOAD_DIR = "uploads";
+
+    @Value("${app.base-url:}")
+    private String appBaseUrl;
 
     @PostMapping(value = "/add", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<?> addProduct(
@@ -233,7 +238,10 @@ public class ProductController {
             Path targetLocation = uploadPath.resolve(fileName);
             Files.copy(file.getInputStream(), targetLocation, StandardCopyOption.REPLACE_EXISTING);
 
-            return "http://localhost:8080/api/products/images/" + fileName;
+            String baseUrl = (appBaseUrl != null && !appBaseUrl.isBlank())
+                    ? appBaseUrl.replaceAll("/+$", "")
+                    : ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString();
+            return baseUrl + "/api/products/images/" + fileName;
         } catch (IOException e) {
             log.error("Failed to store uploaded file locally", e);
             return "https://images.unsplash.com/photo-1632661674596-df8be070a5c5?w=500&q=80";
